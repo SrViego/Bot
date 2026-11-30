@@ -6,7 +6,8 @@ const { createEmbed, theme } = require('../systems/theme');
 const { messageFromInteraction } = require('./slash-bridge');
 const { handleProfileCommand } = require('../systems/profile');
 const { handleQuestCommand } = require('../systems/quests');
-const { showBakery, showBakeryHelp, BAKERY_CHANNEL_ID } = require('../systems/bakery');
+const { showBakery, showBakeryHelp } = require('../systems/bakery');
+const guildChannels = require('../systems/guild-channels');
 const {
   showEventStatus,
   ensureEvents
@@ -49,14 +50,14 @@ async function handleLegacySlash(interaction, data) {
 
   if (commandName === 'padaria') {
     const msg = messageFromInteraction(interaction, '!padaria');
-    const inChannel =
-      BAKERY_CHANNEL_ID && interaction.channelId === BAKERY_CHANNEL_ID;
+    const bakeryId = guildChannels.channelId(interaction.guild, 'bakery');
+    const inChannel = Boolean(bakeryId) && interaction.channelId === bakeryId;
 
-    if (!BAKERY_CHANNEL_ID) {
+    if (!bakeryId) {
       await interaction.reply({
         embeds: [
           createEmbed(
-            'Padaria desativada: defina `BAKERY_CHANNEL_ID` no `.env`.',
+            `A padaria ainda não tem canal neste servidor. ${guildChannels.setupHint('bakery')}`,
             { title: '🥖 Padaria', color: theme.colorWarn }
           )
         ],

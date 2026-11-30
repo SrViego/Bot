@@ -5,6 +5,7 @@ const {
   ComponentType
 } = require('discord.js');
 const { createEmbed, theme } = require('./theme');
+const guildChannels = require('./guild-channels');
 
 const HELP_PAGES = [
   {
@@ -63,9 +64,7 @@ const HELP_PAGES = [
     fields: [
       {
         name: '📍 Canal',
-        value: process.env.BAKERY_CHANNEL_ID
-          ? `Comandos da padaria apenas em <#${process.env.BAKERY_CHANNEL_ID}>`
-          : 'Configure `BAKERY_CHANNEL_ID` no `.env`'
+        value: '{{bakery}}'
       },
       {
         name: '🔁 Loop',
@@ -159,13 +158,19 @@ function clampPage(n) {
   return Math.min(HELP_PAGES.length, page);
 }
 
-function buildHelpPayload(page, userId) {
+function buildHelpPayload(page, userId, guild) {
   const idx = clampPage(page) - 1;
   const p = HELP_PAGES[idx];
+  const bakery = guildChannels.mention(guild, 'bakery');
+  const fields = (p.fields || []).map((f) =>
+    f.value === '{{bakery}}'
+      ? { ...f, value: bakery ? `Comandos da padaria apenas em ${bakery}` : `Ainda sem canal. ${guildChannels.setupHint('bakery')}` }
+      : f
+  );
 
   const embed = createEmbed(p.description, {
     title: p.title,
-    fields: p.fields,
+    fields,
     footer: {
       text: `${theme.footer} · página ${idx + 1}/${HELP_PAGES.length}`
     },
@@ -197,7 +202,7 @@ function buildHelpPayload(page, userId) {
 
 async function showHelp(message, pageArg) {
   let currentPage = clampPage(pageArg);
-  const payload = buildHelpPayload(currentPage, message.author.id);
+  const payload = buildHelpPayload(currentPage, message.author.id, message.guild);
   const sent = await message.reply(payload);
 
   const collector = sent.createMessageComponentCollector({
@@ -228,7 +233,7 @@ async function showHelp(message, pageArg) {
       }
 
       currentPage = clampPage(page);
-      await interaction.update(buildHelpPayload(currentPage, ownerId));
+      await interaction.update(buildHelpPayload(currentPage, ownerId, interaction.guild));
     } catch (err) {
       console.error('help collect:', err);
     }
@@ -237,7 +242,7 @@ async function showHelp(message, pageArg) {
   collector.on('end', async () => {
     try {
       await sent.edit({
-        embeds: buildHelpPayload(currentPage, message.author.id).embeds,
+        embeds: buildHelpPayload(currentPage, message.author.id, message.guild).embeds,
         components: []
       });
     } catch {

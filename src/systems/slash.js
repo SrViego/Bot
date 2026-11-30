@@ -5,6 +5,7 @@
 
 const { REST, Routes, SlashCommandBuilder } = require('discord.js');
 const { theme, createEmbed } = require('./theme');
+const guildChannels = require('./guild-channels');
 
 const slashDefs = [
   new SlashCommandBuilder()
@@ -62,8 +63,8 @@ async function handleSlashInteraction(interaction, data, handlers) {
   }
 
   if (commandName === 'padaria') {
-    const ch = process.env.BAKERY_CHANNEL_ID;
-    const where = ch ? `Só no canal <#${ch}>` : 'Configure `BAKERY_CHANNEL_ID` no `.env`';
+    const ch = guildChannels.mention(interaction.guild, 'bakery');
+    const where = ch ? `Só no canal ${ch}` : `Ainda sem canal. ${guildChannels.setupHint('bakery')}`;
     await interaction.reply({
       embeds: [
         createEmbed(

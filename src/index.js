@@ -38,8 +38,7 @@ const {
 } = require('./commands/load');
 
 const token = process.env.DISCORD_TOKEN;
-const welcomeChannelId = process.env.WELCOME_CHANNEL_ID;
-const goodbyeChannelId = process.env.GOODBYE_CHANNEL_ID;
+const guildChannels = require('./systems/guild-channels');
 
 // Segurança: nunca logar o token
 if (!token || token === 'cole_o_token_do_bot_aqui') {
@@ -51,6 +50,7 @@ if (token.length < 50) {
 }
 
 const data = loadData();
+guildChannels.bindData(data);
 // exposto p/ health-alerts (Lavalink connect/disconnect)
 // (client ainda não existe — setamos no ready)
 
@@ -153,7 +153,7 @@ client.on(Events.GuildMemberAdd, async (member) => {
 
   if (!guildData.config.welcomeEnabled) return;
 
-  const channel = await getTextChannel(member.guild, welcomeChannelId);
+  const channel = await getTextChannel(member.guild, guildChannels.channelId(member.guild, 'welcome'));
   if (!channel) return;
 
   try {
@@ -168,7 +168,7 @@ client.on(Events.GuildMemberRemove, async (member) => {
   const guildData = getGuildData(data, member.guild.id);
   if (!guildData.config.goodbyeEnabled) return;
 
-  const channel = await getTextChannel(member.guild, goodbyeChannelId);
+  const channel = await getTextChannel(member.guild, guildChannels.channelId(member.guild, 'goodbye'));
   if (!channel) return;
 
   try {

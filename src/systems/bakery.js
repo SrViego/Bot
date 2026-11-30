@@ -49,11 +49,9 @@ const {
   contributeBakeryBoss
 } = require('./guild-events');
 
-/** Canal exclusivo da padaria — defina BAKERY_CHANNEL_ID no .env (sem fallback hardcoded). */
+/** Canal exclusivo da padaria — por servidor (!config padaria #canal) ou BAKERY_CHANNEL_ID no .env. */
 const BAKERY_CHANNEL_ID = process.env.BAKERY_CHANNEL_ID || null;
-if (!BAKERY_CHANNEL_ID) {
-  console.warn('[bakery] BAKERY_CHANNEL_ID não definido no .env — comandos da padaria ficam desativados.');
-}
+const guildChannels = require('./guild-channels');
 
 /** @typedef {{ id: string, name: string, emoji: string, cookMs: number, coins: number, xp: number, unlockLevel: number }} Recipe */
 
@@ -196,14 +194,14 @@ const ORDER_POOL = [
 ];
 
 function inBakeryChannel(message) {
-  if (!BAKERY_CHANNEL_ID) return false;
-  return message.channel?.id === BAKERY_CHANNEL_ID;
+  return guildChannels.isIn(message, 'bakery');
 }
 
 function denyWrongChannel(message) {
-  const desc = BAKERY_CHANNEL_ID
-    ? `Os comandos da padaria só funcionam em <#${BAKERY_CHANNEL_ID}>.`
-    : 'Padaria desativada: defina `BAKERY_CHANNEL_ID` no arquivo `.env`.';
+  const where = guildChannels.mention(message.guild, 'bakery');
+  const desc = where
+    ? `Os comandos da padaria só funcionam em ${where}.`
+    : `A padaria ainda não tem canal neste servidor. ${guildChannels.setupHint('bakery')}`;
   message
     .reply({
       title: '🥖 Canal da padaria',
@@ -467,7 +465,9 @@ function showBakeryHelp(message) {
       },
       {
         name: '📍 Canal',
-        value: `Tudo da padaria só neste canal: <#${BAKERY_CHANNEL_ID}>`
+        value: guildChannels.mention(message.guild, 'bakery')
+          ? `Tudo da padaria só neste canal: ${guildChannels.mention(message.guild, 'bakery')}`
+          : `Ainda sem canal. ${guildChannels.setupHint('bakery')}`
       },
       {
         name: '💡 Dica',

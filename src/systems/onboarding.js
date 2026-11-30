@@ -6,6 +6,7 @@
 const { getUserData, saveUser } = require('./database');
 const { ensureQuests } = require('./quests');
 const { theme } = require('./theme');
+const guildChannels = require('./guild-channels');
 
 const REWARD_POINTS = 80;
 const REWARD_BAKERY = 25;
@@ -14,7 +15,7 @@ const REWARD_BAKERY = 25;
  * @param {object} userData
  * @param {string} userId
  */
-function buildSteps(userData, userId) {
+function buildSteps(userData, userId, guild) {
   const bakery = userData.bakery || {};
   const poke = userData.pokemon || {};
   const stats = userData.stats || {};
@@ -25,8 +26,8 @@ function buildSteps(userData, userId) {
       (x) => (x.progress || 0) > 0 || x.claimed
     ) || false;
 
-  const bakeryCh = process.env.BAKERY_CHANNEL_ID;
-  const pokeCh = process.env.POKEMON_CHANNEL_ID;
+  const bakeryCh = guildChannels.channelId(guild, 'bakery');
+  const pokeCh = guildChannels.channelId(guild, 'pokemon');
 
   return [
     {
@@ -62,7 +63,7 @@ function buildSteps(userData, userId) {
         (Array.isArray(bakery.history) && bakery.history.length > 0),
       how: bakeryCh
         ? `No canal <#${bakeryCh}>: \`!assar pao\` → \`!servir\``
-        : '`!assar pao` → `!servir` (configure `BAKERY_CHANNEL_ID`)',
+        : '`!assar pao` → `!servir` (staff: `!config padaria #canal`)',
       tip: 'Moedas da padaria ≠ pontos. Use `!repetir` e `!historico`.'
     },
     {
@@ -72,7 +73,7 @@ function buildSteps(userData, userId) {
       done: Boolean(poke.started),
       how: pokeCh
         ? `No canal <#${pokeCh}>: \`!pstart\` / \`/pstart\``
-        : '`!pstart` (configure `POKEMON_CHANNEL_ID`)',
+        : '`!pstart` (staff: `!config pokemon #canal`)',
       tip: 'Captura, time e PvP no canal exclusivo.'
     },
     {
@@ -140,7 +141,7 @@ function handleOnboardingCommand(message, data) {
   const o = ensureOnboarding(userData);
   if (!o.startedAt) o.startedAt = Date.now();
 
-  const steps = buildSteps(userData, message.author.id);
+  const steps = buildSteps(userData, message.author.id, message.guild);
   const { done, total, complete } = summarize(steps);
 
   const lines = steps.map((s) => {

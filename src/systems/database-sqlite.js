@@ -35,7 +35,12 @@ const defaultGuildConfig = {
   events: null,
   rankingChannelId: null,
   lastWeeklyRankKey: null,
-  staffAlertChannelId: null
+  staffAlertChannelId: null,
+  // canais por servidor (null = .env, se o canal for deste servidor · false = desligado)
+  welcomeChannelId: null,
+  goodbyeChannelId: null,
+  pokemonChannelId: null,
+  bakeryChannelId: null
 };
 
 const defaultData = {

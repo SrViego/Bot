@@ -34,6 +34,7 @@ Segurança: [`docs/SECURITY-CHECKLIST.md`](docs/SECURITY-CHECKLIST.md) · `./scr
 Métricas (staff): `!metrics` · `!metrics errors`  
 DB: SQLite (`data/morgana.db`, WAL) · `database.json` antigo é migrado sozinho no 1º start · backup: `node scripts/backup-db.js`  
 Chegada: `!inicio` / `/inicio` — trilho da 1ª semana  
+Vários servidores: cada um escolhe os canais com `!config pokemon #canal` · `!config padaria #canal` · `!config welcome #canal` · `!config goodbye #canal` (`off` desliga, `padrao` volta ao `.env`). O `.env` vale só pro servidor onde aqueles canais estão.  
 Economia: `!economia` · `!ofrenda` · `!ranking` · `!config ranking #canal`  
 Slash agrupados: `/padaria` `/poke` `/loja` `/musica` `/mod` `/staff`… (prefixo `!` igual)  
 Staff: `!config alerta #canal` (Lavalink) · testes: `npm test` · backup: [`docs/BACKUP-RESTORE.md`](docs/BACKUP-RESTORE.md) · YouTube/música: [`docs/MUSICA-YOUTUBE.md`](docs/MUSICA-YOUTUBE.md)  

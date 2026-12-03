@@ -1,7 +1,11 @@
-# Morgana Bot
+# Hornet (Morgana) — bot de Discord
 
-Bot de Discord em **Node.js** (`discord.js`) para a comunidade Hallownest.  
-Tema visual dos embeds: **vermelho coral** (`#E7644D` / `#F79F5B`).
+Bot de Discord em **Node.js** (`discord.js`) para a comunidade Hallownest · Hallownest Bots.  
+Tema visual dos embeds: **vermelho coral** (`#E7644D` / `#F79F5B`).  
+O nome nos textos vem de `BOT_NAME` (padrão aqui: **Hornet**); a pasta/repo continuam `Morgana`/`Bot`.
+
+> **Configurar por servidor:** pelo **Painel Hallownest** → Hornet → **Servidores** (boas-vindas, XP, comandos,
+> moderação, cargos por reação, sorteios, aviso de live…). Vale na hora, sem reiniciar.
 
 ### O que tem
 
@@ -9,11 +13,17 @@ Tema visual dos embeds: **vermelho coral** (`#E7644D` / `#F79F5B`).
 |---------|-----------|
 | 💰 Economia | Pontos, daily, loja de Dirtmouth, inventário, efeitos |
 | ⭐ XP / perfil | Níveis, conquistas, reputação, casamento, minigames |
-| 🛡️ Moderação | Ban, kick, timeout, warns, clear, logs |
+| 🛡️ Moderação | Ban, kick, timeout, warns, clear, logs · **DM pra quem foi punido** |
+| 🤖 Moderação automática | Convites, links (com sites permitidos), excesso de menções, palavras proibidas · timeout opcional |
+| 📜 Registro de eventos | Mensagens apagadas/editadas, entradas, saídas, bans, apelidos, cargos, voz |
+| 🎭 Cargos | Cargos automáticos (até 10) · **cargos por reação** (montados no painel) · cargos por nível |
+| 🎉 Sorteios | `!sorteio 1h 2 prêmio` ou pelo painel · encerrar antes · sortear de novo |
+| 🔴 Live na Twitch | Avisa no canal escolhido quando a live começa (o painel detecta) |
+| ⌨️ Comandos | Liga/desliga por servidor · canais ignorados · **comandos próprios** (`!regras`…) |
 | 🧹 Limpeza | `!limpeza` — canal, msgs da bot, efeitos expirados |
 | 🎫 Tickets | Pedir ajuda → canal privado com a staff |
 | 🥖 Padaria | Idle assar → servir (estilo bake.gg, arte própria) + **pixel-art** |
-| 🔥 Welcome | Boas-vindas e despedida com **menção** + **GIF** |
+| 🔥 Welcome | Boas-vindas e despedida (cartão padrão ou **mensagem própria** com variáveis) + DM opcional |
 | 📕 Pokémon | Pokédex (~1025 spp.), captura, loja 🪙, time e **PvP** (canal exclusivo) |
 
 | 📋 Quests | Diárias/semanais com recompensas mistas |
@@ -30,7 +40,8 @@ Arquitetura / SQLite / segurança / registry / métricas:
 → [`docs/REVIEW-ARQUITETURA.md`](docs/REVIEW-ARQUITETURA.md)  
 Roadmap (3 sprints): [`docs/ROADMAP.md`](docs/ROADMAP.md)  
 Segurança: [`docs/SECURITY-CHECKLIST.md`](docs/SECURITY-CHECKLIST.md) · `./scripts/security-check.sh`  
-Métricas (staff): `!metrics` · `!metrics errors`  
+Métricas (staff): `!metrics` · `!metrics errors` — zeram a cada start (`METRICS_RESET_ON_START=0` mantém o histórico)  
+Painel: API interna em `127.0.0.1:7790` (`PANEL_API_TOKEN`, gerado pelo painel; no Docker só publicada em 127.0.0.1)  
 DB: SQLite (`data/morgana.db`, WAL) · `database.json` antigo é migrado sozinho no 1º start · backup: `node scripts/backup-db.js`  
 Chegada: `!inicio` / `/inicio` — trilho da 1ª semana  
 Vários servidores: cada um escolhe os canais com `!config pokemon #canal` · `!config padaria #canal` · `!config welcome #canal` · `!config goodbye #canal` (`off` desliga, `padrao` volta ao `.env`). O `.env` vale só pro servidor onde aqueles canais estão.  
@@ -88,7 +99,12 @@ POKEMON_CHANNEL_ID=1529584865249464390
    - Enviar mensagens / embeds / anexos (padaria pixel-art)
    - Moderação (ban/kick/etc.)
    - **Gerenciar canais** (tickets de ajuda)
-   - **Gerenciar mensagens** (`!limpeza` / `!clear`)
+   - **Gerenciar mensagens** (`!limpeza` / `!clear` / moderação automática)
+   - **Gerenciar cargos** (cargos automáticos, por nível e por reação — o cargo da bot fica acima deles)
+   - **Ver registro de auditoria** (motivo dos bans no registro de eventos)
+   - **Adicionar reações** (cargos por reação e sorteios)
+
+   O painel (Hornet → Ecos → **Convite**) já gera o link com essas permissões.
 
 ### 4. Subir com Docker
 
@@ -165,6 +181,11 @@ Morgana/
       tickets.js          # canais de ajuda
       cleanup.js          # limpeza
       theme.js            # embeds (vermelho)
+      guild-settings.js   # config por servidor (padrões + validação)
+      panel-api.js        # API interna pro painel
+      command-gate.js     # comandos desligados / próprios
+      automod.js · server-logs.js
+      reaction-roles.js · giveaways.js · live-announce.js
       ...
   assets/
     bakery/               # sprites PNG da padaria
@@ -326,6 +347,11 @@ Aliases: `!cleanup`, `!clean`.
 | `!config goodbye on\|off` | Despedidas |
 | `!ban` `!kick` `!timeout` `!warn` | Moderação |
 | `!clear` `!lock` `!unlock` `!modlogs` | Utilitários staff |
+| `!sorteio 1h 2 prêmio` | Sorteio com 🎉 (duração · vencedores · prêmio) — `30m` `2h` `1d` `1h30m` |
+| `!sorteio lista` · `fim <id>` · `refazer <id>` | Ver · encerrar agora · sortear de novo |
+
+Todo o resto (mensagens, XP, cargos por reação, automod, registro, aviso de live, comandos desligados…)
+fica no painel → **Servidores**. O `!config` continua funcionando e nunca pode ser desligado.
 
 ---
 
@@ -396,6 +422,9 @@ Prefira **Docker**. Detalhes extras: [NIXOS.md](./NIXOS.md).
 | Problema | Solução |
 |----------|---------|
 | `TokenInvalid` | Token inválido → reset no Portal → atualize `.env` → `docker compose up -d --force-recreate bot` |
+| `Used disallowed intents` | Portal → Bot → ligue **Server Members** e **Message Content** |
+| Painel: "Hornet dormindo" na aba Servidores | Desperte (ou renasça) a Hornet — a API interna só existe com ela ligada |
+| Cargo não é dado (automático/nível/reação) | O cargo precisa estar **abaixo** do cargo da Hornet e ela precisa de **Gerenciar cargos** |
 | Pokémon não responde | Só no canal do `POKEMON_CHANNEL_ID` |
 | Ticket não abre | Bot precisa de **Gerenciar Canais**; configure categoria/cargo com `!config ticket*` |
 | `!padaria` sem imagem | Reinicie o bot; confira `assets/bakery/` no container (`Dockerfile` copia `assets/`) |
@@ -405,7 +434,7 @@ Prefira **Docker**. Detalhes extras: [NIXOS.md](./NIXOS.md).
 
 ## Créditos
 
-- Hallownest Bots · **Morgana**  
+- Hallownest Bots · **Hornet** (Morgana)  
 - Sprites Pokémon via [PokeAPI](https://pokeapi.co/)  
 - Pixel-art da padaria: pack original tema Morgana (`assets/bakery/`)  
 - Padaria idle inspirada no *loop* de jogos tipo bake.gg (conteúdo e arte próprios)

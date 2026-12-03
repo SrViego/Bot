@@ -1,3 +1,4 @@
+const { botName } = require('../systems/bot-name');
 const { SlashCommandBuilder } = require('discord.js');
 const { showHelp, HELP_PAGES } = require('../systems/help');
 const { createEmbed } = require('../systems/theme');
@@ -6,12 +7,12 @@ const { register } = require('./registry');
 register({
   name: 'ajuda',
   aliases: ['help'],
-  description: 'Guia da Morgana',
+  description: `Guia da ${botName()}`,
   category: 'util',
   slash: true,
   slashBuilder: new SlashCommandBuilder()
     .setName('ajuda')
-    .setDescription('Guia rápido da Morgana')
+    .setDescription(`Guia rápido da ${botName()}`)
     .addIntegerOption((o) =>
       o
         .setName('pagina')

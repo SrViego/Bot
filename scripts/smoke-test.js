@@ -35,7 +35,6 @@ test('slash catalog builds under 100 commands', () => {
   const names = new Set(json.map((c) => c.name));
   assert.ok(names.has('padaria'), 'missing /padaria');
   assert.ok(names.has('poke'), 'missing /poke');
-  assert.ok(names.has('musica'), 'missing /musica');
   assert.ok(names.has('mod'), 'missing /mod');
   assert.ok(names.has('loja'), 'missing /loja');
   // subcommands on padaria

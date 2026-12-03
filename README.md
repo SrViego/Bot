@@ -7,7 +7,6 @@ Tema visual dos embeds: **vermelho coral** (`#E7644D` / `#F79F5B`).
 
 | Sistema | Descrição |
 |---------|-----------|
-| 🎵 Música | Lavalink + YouTube (`!play`, fila, volume…) |
 | 💰 Economia | Pontos, daily, loja de Dirtmouth, inventário, efeitos |
 | ⭐ XP / perfil | Níveis, conquistas, reputação, casamento, minigames |
 | 🛡️ Moderação | Ban, kick, timeout, warns, clear, logs |
@@ -36,11 +35,11 @@ DB: SQLite (`data/morgana.db`, WAL) · `database.json` antigo é migrado sozinho
 Chegada: `!inicio` / `/inicio` — trilho da 1ª semana  
 Vários servidores: cada um escolhe os canais com `!config pokemon #canal` · `!config padaria #canal` · `!config welcome #canal` · `!config goodbye #canal` (`off` desliga, `padrao` volta ao `.env`). O `.env` vale só pro servidor onde aqueles canais estão.  
 Economia: `!economia` · `!ofrenda` · `!ranking` · `!config ranking #canal`  
-Slash agrupados: `/padaria` `/poke` `/loja` `/musica` `/mod` `/staff`… (prefixo `!` igual)  
-Staff: `!config alerta #canal` (Lavalink) · testes: `npm test` · backup: [`docs/BACKUP-RESTORE.md`](docs/BACKUP-RESTORE.md) · YouTube/música: [`docs/MUSICA-YOUTUBE.md`](docs/MUSICA-YOUTUBE.md)  
+Slash agrupados: `/padaria` `/poke` `/loja` `/mod` `/staff`… (prefixo `!` igual)  
+Staff: painel → Hornet → **Servidores** · testes: `npm test` · backup: [`docs/BACKUP-RESTORE.md`](docs/BACKUP-RESTORE.md)  
 
 
-Comandos (registry): `src/commands/` — `!ping` `!lore` `!ajuda` `!play`…  
+Comandos (registry): `src/commands/` — `!ping` `!lore` `!ajuda`…  
 SQLite: `saveUser` / `mutateUser` / `saveDataSoon` (semana 4)
 
 ---
@@ -73,16 +72,6 @@ GOODBYE_CHANNEL_ID=
 # WELCOME_GIF_URL=https://...
 # GOODBYE_GIF_URL=https://...
 
-# Lavalink (música)
-# No Docker o compose usa o host interno "lavalink" automaticamente
-LAVALINK_HOST=127.0.0.1
-LAVALINK_PORT=2333
-LAVALINK_PASSWORD=troque_por_uma_senha_forte   # obrigatório; o Lavalink usa a mesma (LAVALINK_SERVER_PASSWORD)
-LAVALINK_SECURE=false
-LAVALINK_SEARCH_SOURCE=ytsearch
-LAVALINK_SEARCH_FALLBACKS=ytsearch,ytmsearch,scsearch
-LAVALINK_DEFAULT_VOLUME=80
-
 # Canal onde os comandos Pokémon funcionam
 POKEMON_CHANNEL_ID=1529584865249464390
 ```
@@ -97,7 +86,6 @@ POKEMON_CHANNEL_ID=1529584865249464390
 4. Copie o token para o `.env`
 5. Convide o bot com permissões de:
    - Enviar mensagens / embeds / anexos (padaria pixel-art)
-   - Conectar e falar (música)
    - Moderação (ban/kick/etc.)
    - **Gerenciar canais** (tickets de ajuda)
    - **Gerenciar mensagens** (`!limpeza` / `!clear`)
@@ -110,18 +98,12 @@ POKEMON_CHANNEL_ID=1529584865249464390
 docker compose up -d --build
 ```
 
-Isso também builda o **Lavalink com o plugin YouTube embutido** (`Dockerfile.lavalink`), evitando erro de permissão ao baixar o plugin.
-
-Sobe dois containers:
-
-- `morgana-lavalink` — áudio / YouTube  
-- `morgana-bot` — o bot  
+Sobe um container: `morgana-bot`.
 
 ### 5. Logs e parar
 
 ```sh
 docker compose logs -f bot
-docker compose logs -f lavalink
 
 ./scripts/docker-down.sh
 # ou: docker compose down
@@ -140,19 +122,14 @@ docker compose up -d --build
 ### Requisitos
 
 - **Node.js 22.12+** e npm  
-- **Java** só se for rodar o Lavalink localmente  
 
-> **NixOS / Linux “portátil”:** as pastas `nodejs/` e `java/` que às vezes vêm no PC **não** devem ser commitadas e **não** rodam bem no NixOS. Use Docker ou Node/Java do sistema.
+> **NixOS / Linux “portátil”:** a pasta `nodejs/` que às vezes vêm no PC **não** devem ser commitadas e **não** rodam bem no NixOS. Use Docker ou o Node do sistema.
 
 ```sh
 npm install
 cp .env.example .env
 # preencha DISCORD_TOKEN
 
-# Terminal 1 (música, opcional)
-./scripts/start-lavalink.sh
-
-# Terminal 2
 ./scripts/start-bot.sh
 # ou: npm start
 ```
@@ -169,7 +146,7 @@ cp .env.example .env
 | `data/pokemon-data.json` (Pokédex) | ✅ | ✅ |
 | `.env` (token) | ✅ | ❌ |
 | `data/morgana.db` (progresso dos players) | ✅ | ❌ |
-| `nodejs/`, `java/`, jars do Lavalink | ✅ (se existirem) | ❌ |
+| `nodejs/`, `java/` | ✅ (se existirem) | ❌ |
 | `node_modules/` | ✅ após `npm install` | ❌ |
 
 **Resumo:** coisas grandes e segredos **continuam no seu computador**; só não sobem no Git (limite de 100 MB e segurança).
@@ -196,8 +173,6 @@ Morgana/
     morgana.db            # runtime SQLite (local, fora do git)
     backups/              # backups automáticos
     pokemon-data.json     # Pokédex (no Git)
-  lavalink/
-    application.yml
   scripts/
   Dockerfile
   docker-compose.yml
@@ -219,7 +194,7 @@ Morgana/
 !ajuda padaria
 ```
 
-**6 páginas** com botões **Anterior / Próxima** (Geral, Economia, Padaria, Música, Config, Pokémon).
+**5 páginas** com botões **Anterior / Próxima** (Geral, Economia, Padaria, Eventos & staff, Pokémon).
 
 ---
 
@@ -340,21 +315,6 @@ Aliases: `!cleanup`, `!clean`.
 
 ---
 
-### Música
-
-| Comando | Função |
-|---------|--------|
-| `!play` / `!p` | Tocar ou enfileirar (nome ou link) |
-| `!skip` `!stop` | Pular / parar e sair |
-| `!queue` / `!fila` | Fila |
-| `!pause` `!resume` | Pausar / continuar |
-| `!np` | Agora tocando |
-| `!volume 1-100` | Volume |
-
-**Dica:** se uma faixa for **pulada**, o YouTube costuma ter bloqueado o stream (região, idade, live). Tente `!play nome da música artista` em vez do link.
-
----
-
 ### Config e moderação (staff)
 
 | Comando | Função |
@@ -436,12 +396,10 @@ Prefira **Docker**. Detalhes extras: [NIXOS.md](./NIXOS.md).
 | Problema | Solução |
 |----------|---------|
 | `TokenInvalid` | Token inválido → reset no Portal → atualize `.env` → `docker compose up -d --force-recreate bot` |
-| Música pula faixas | Bloqueio do YouTube; tente nome+artista; veja `docker logs morgana-lavalink` |
 | Pokémon não responde | Só no canal do `POKEMON_CHANNEL_ID` |
 | Ticket não abre | Bot precisa de **Gerenciar Canais**; configure categoria/cargo com `!config ticket*` |
 | `!padaria` sem imagem | Reinicie o bot; confira `assets/bakery/` no container (`Dockerfile` copia `assets/`) |
 | Push com “Large files” | Remova `nodejs/`, `java/`, jars do commit (já no `.gitignore`) |
-| Bot sobe antes do Lavalink | O compose espera o healthcheck; se falhar: `docker compose restart bot` |
 
 ---
 
@@ -450,5 +408,4 @@ Prefira **Docker**. Detalhes extras: [NIXOS.md](./NIXOS.md).
 - Hallownest Bots · **Morgana**  
 - Sprites Pokémon via [PokeAPI](https://pokeapi.co/)  
 - Pixel-art da padaria: pack original tema Morgana (`assets/bakery/`)  
-- Áudio: [Lavalink](https://github.com/lavalink-devs/Lavalink) + [youtube-source](https://github.com/lavalink-devs/youtube-source)  
 - Padaria idle inspirada no *loop* de jogos tipo bake.gg (conteúdo e arte próprios)

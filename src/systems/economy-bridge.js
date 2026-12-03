@@ -6,6 +6,7 @@
 const { getUserData, saveData, saveUser } = require('./database');
 const { ensureBakery } = require('./bakery');
 const { theme, pickRandom } = require('./theme');
+const { botName } = require('./bot-name');
 
 /** Taxa: você perde TAX da quantia convertida (fica 1-TAX). Sink forte. */
 const TAX = 0.45;
@@ -100,7 +101,7 @@ function handleExchangeCommand(message, data) {
 
   if (args.length < 4) {
     message.reply({
-      title: '💱 Câmbio Morgana',
+      title: `💱 Câmbio ${botName()}`,
       description: [
         `Taxa fixa de **${Math.round(TAX * 100)}%** (sink proposital).`,
         '',
@@ -179,7 +180,7 @@ function showEconomyHelp(message, data) {
   ensurePoke(userData);
 
   message.reply({
-    title: '💰 Economia Morgana',
+    title: `💰 Economia ${botName()}`,
     description: 'Três moedas **separadas**. Farmar no sistema nativo costuma valer mais que câmbio.',
     fields: [
       {

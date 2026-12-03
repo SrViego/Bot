@@ -6,6 +6,7 @@
 const { REST, Routes, SlashCommandBuilder } = require('discord.js');
 const { theme, createEmbed } = require('./theme');
 const guildChannels = require('./guild-channels');
+const { botName } = require('./bot-name');
 
 const slashDefs = [
   new SlashCommandBuilder()
@@ -29,7 +30,7 @@ const slashDefs = [
     .setDescription('Status dos eventos do servidor'),
   new SlashCommandBuilder()
     .setName('ajuda')
-    .setDescription('Guia rápido da Morgana')
+    .setDescription(`Guia rápido da ${botName()}`)
 ].map((c) => c.toJSON());
 
 async function registerSlashCommands(client) {
@@ -134,9 +135,9 @@ async function handleSlashInteraction(interaction, data, handlers) {
             '**Prefixo:** `!`',
             '`!ajuda` · `!quest` · `!padaria` · `!cambio` · `!cosmetico`',
             '`!lore` · `!apostar` · `!serverstats` · `!evento`',
-            'Pokémon no canal configurado · Música `!play`'
+            'Pokémon no canal configurado'
           ].join('\n'),
-          { title: '📕 Morgana' }
+          { title: `📕 ${botName()}` }
         )
       ],
       ephemeral: true

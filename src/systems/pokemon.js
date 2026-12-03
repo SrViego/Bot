@@ -3,6 +3,7 @@
  * Só funciona no canal POKEMON_CHANNEL_ID.
  */
 const { getUserData, saveUser, saveUsers } = require('./database');
+const { botName } = require('./bot-name');
 
 function persistAuthor(data, message) {
   saveUser(data, message.guild.id, message.author.id);
@@ -306,7 +307,7 @@ function formatLevelUpNote(mon, result) {
 
 function showHelp(message) {
   message.reply({
-    title: '📕 Pokémon · Morgana',
+    title: `📕 Pokémon · ${botName()}`,
     description: [
       `Canal exclusivo · **${TOTAL}** espécies no Pokédex`,
       '',

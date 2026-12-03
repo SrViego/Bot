@@ -6,6 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createEmbed } = require('./theme');
+const { botName } = require('./bot-name');
 
 const metricsDir = path.join(
   path.resolve(process.env.MORGANA_DATA_DIR || path.join(__dirname, '..', '..', 'data')),
@@ -114,6 +115,22 @@ function pruneOldMetrics() {
     }
   } catch (err) {
     console.error('[metrics] prune failed:', err.message);
+  }
+}
+
+/** Apaga todas as métricas (comandos, pessoas e erros). Chamado a cada start da bot. */
+function resetMetrics() {
+  try {
+    ensureDir();
+    let n = 0;
+    for (const name of fs.readdirSync(metricsDir)) {
+      if (!name.endsWith('.jsonl')) continue;
+      fs.unlinkSync(path.join(metricsDir, name));
+      n += 1;
+    }
+    if (n) console.log(`[metrics] zeradas no start (${n} ficheiro(s))`);
+  } catch (err) {
+    console.error('[metrics] reset failed:', err.message);
   }
 }
 
@@ -246,7 +263,7 @@ function handleMetricsCommand(message) {
     .join('\n');
 
   message.reply({
-    embeds: [createEmbed(body, { title: '📊 Métricas Morgana' })]
+    embeds: [createEmbed(body, { title: `📊 Métricas ${botName()}` })]
   }).catch(() => {});
   return true;
 }
@@ -259,6 +276,7 @@ function prefixCommandName(content) {
 }
 
 module.exports = {
+  resetMetrics,
   track,
   trackCommand,
   trackError,

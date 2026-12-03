@@ -23,7 +23,6 @@ const { handleExchangeCommand } = require('../systems/economy-bridge');
 const { handleBetCommand } = require('../systems/bets');
 const { handleAchievementsCommand } = require('../systems/achievements');
 const { handleServerStatsCommand } = require('../systems/server-stats');
-const { handleMusicCommand } = require('../systems/music');
 const { handleBakeryCommand } = require('../systems/bakery');
 const { handleEventCommand } = require('../systems/guild-events');
 const { handleMarriageCommand } = require('../systems/marriage');
@@ -462,39 +461,6 @@ const ENTRIES = [
     handler: handlePokemonCommand
   },
 
-  // ── /musica ──────────────────────────────────────────────
-  {
-    name: 'musica',
-    description: 'Música (Lavalink)',
-    subcommands: [
-      {
-        name: 'play',
-        description: 'Tocar',
-        options: (sc) =>
-          sc.addStringOption((o) =>
-            o.setName('query').setDescription('Nome ou URL').setRequired(true)
-          ),
-        toContent: (i) => `!play ${optStr(i, 'query')}`
-      },
-      { name: 'skip', description: 'Pular', toContent: () => '!skip' },
-      { name: 'stop', description: 'Parar', toContent: () => '!stop' },
-      { name: 'queue', description: 'Fila', toContent: () => '!queue' },
-      { name: 'pause', description: 'Pausar', toContent: () => '!pause' },
-      { name: 'resume', description: 'Continuar', toContent: () => '!resume' },
-      { name: 'np', description: 'Tocando agora', toContent: () => '!np' },
-      {
-        name: 'volume',
-        description: 'Volume 0–100',
-        options: (sc) =>
-          sc.addIntegerOption((o) =>
-            o.setName('nivel').setDescription('0–100').setRequired(true)
-          ),
-        toContent: (i) => `!volume ${optInt(i, 'nivel')}`
-      }
-    ],
-    handler: handleMusicCommand
-  },
-
   // ── /util ────────────────────────────────────────────────
   {
     name: 'util',
@@ -740,18 +706,9 @@ const ENTRIES = [
         options: (sc) =>
           sc.addStringOption((o) => o.setName('acao').setDescription('vazio ou errors')),
         toContent: (i) => join('!metrics', optStr(i, 'acao'))
-      },
-      {
-        name: 'alerta',
-        description: 'Canal de alerta bot/Lavalink',
-        options: (sc) =>
-          sc.addStringOption((o) =>
-            o.setName('texto').setDescription('#canal | off').setRequired(true)
-          ),
-        toContent: (i) => `!config alerta ${optStr(i, 'texto')}`
       }
     ],
-    // metrics has ManageGuild in handler; config routes through config for alerta
+    // metrics has ManageGuild in handler
     handler: async (msg, data) => {
       const cmd = msg.content.trim().split(/\s+/)[0].toLowerCase();
       if (cmd === '!metrics') return handleMetricsCommand(msg, data);

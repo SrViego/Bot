@@ -1,12 +1,13 @@
+const { botName } = require('./bot-name');
 const { PermissionsBitField } = require('discord.js');
 const { getGuildData, saveData } = require('./database');
 const { createEmbed, theme } = require('./theme');
 
 /**
- * !limpeza — manutenção do canal / dados da Morgana
+ * !limpeza — manutenção do canal / dados da Hornet (BOT_NAME)
  *
  *   !limpeza [1-100]       apaga N mensagens recentes do canal
- *   !limpeza bot [1-100]   apaga só mensagens da Morgana (até N, padrão 50)
+ *   !limpeza bot [1-100]   apaga só mensagens do bot (até N, padrão 50)
  *   !limpeza efeitos       remove efeitos expirados da database do servidor
  *   !limpeza ajuda         mostra esta ajuda
  */
@@ -30,7 +31,7 @@ function handleCleanupCommand(message, data) {
     return true;
   }
 
-  if (sub === 'bot' || sub === 'morgana') {
+  if (sub === 'bot' || sub === 'morgana' || sub === botName().toLowerCase()) {
     const amount = parseAmount(args[2], 50);
     if (amount == null) {
       message.reply({
@@ -79,14 +80,14 @@ function handleCleanupCommand(message, data) {
 
 function showHelp(message) {
   message.reply({
-    title: '🧹 Limpeza · Morgana',
+    title: `🧹 Limpeza · ${botName()}`,
     description: 'Comandos de limpeza do canal e da database do servidor.',
     fields: [
       {
         name: '💬 Canal',
         value: [
           '`!limpeza <1-100>` — apaga N mensagens recentes',
-          '`!limpeza bot [1-100]` — só mensagens da Morgana (padrão 50)'
+          `\`!limpeza bot [1-100]\` — só mensagens da ${botName()} (padrão 50)`
         ].join('\n'),
         inline: false
       },

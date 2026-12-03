@@ -195,7 +195,7 @@ async function dispatchPrefix(message, data) {
   if (!parsed) return false;
   const cmd = get(parsed.name);
   if (!cmd) return false;
-  // comandos que ainda usam o handler legado completo (ex: music)
+  // comandos que ainda usam o handler legado completo
   if (cmd.legacyMessageHandler) {
     const t0 = Date.now();
     try {

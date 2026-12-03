@@ -7,6 +7,7 @@ const { getUserData, saveUser } = require('./database');
 const { ensureQuests } = require('./quests');
 const { theme } = require('./theme');
 const guildChannels = require('./guild-channels');
+const { botName } = require('./bot-name');
 
 const REWARD_POINTS = 80;
 const REWARD_BAKERY = 25;
@@ -188,7 +189,7 @@ function handleOnboardingCommand(message, data) {
   saveUser(data, message.guild.id, message.author.id);
 
   message.reply({
-    title: '🌿 Trilho da Morgana · 1ª semana',
+    title: `🌿 Trilho da ${botName()} · 1ª semana`,
     description: [
       `Olá, ${message.author}! Segue o caminho — cada ✅ vem do que você **já fez** no servidor.`,
       '',

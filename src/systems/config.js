@@ -69,11 +69,6 @@ function handleConfigCommand(message, data) {
     return true;
   }
 
-  if (subcommand === 'alerta' || subcommand === 'alert' || subcommand === 'alerts') {
-    setStaffAlertChannel(message, args, data);
-    return true;
-  }
-
   message.reply({
     title: '⚙️ Uso do !config',
     description: [
@@ -85,8 +80,7 @@ function handleConfigCommand(message, data) {
       '`!config ticket on|off`',
       '`!config ticketcategoria #categoria | off`',
       '`!config ticketcargo @cargo | off`',
-      '`!config ranking #canal | off` — ranking semanal automático',
-      '`!config alerta #canal | off` — alertas Lavalink/bot'
+      '`!config ranking #canal | off` — ranking semanal automático'
     ].join('\n')
   });
   return true;
@@ -151,11 +145,6 @@ function showConfigPanel(message, data) {
         inline: true
       },
       {
-        name: '🚨 Alerta staff',
-        value: config.staffAlertChannelId ? `<#${config.staffAlertChannelId}>` : '*desativado*',
-        inline: true
-      },
-      {
         name: '🛠️ Comandos',
         value: [
           '`!config logs #canal | off`',
@@ -167,8 +156,7 @@ function showConfigPanel(message, data) {
           '`!config ticket on|off`',
           '`!config ticketcategoria #categoria | off`',
           '`!config ticketcargo @cargo | off`',
-          '`!config ranking #canal | off`',
-          '`!config alerta #canal | off`'
+          '`!config ranking #canal | off`'
         ].join('\n'),
         inline: false
       }
@@ -233,29 +221,6 @@ function setRankingChannel(message, args, data) {
   );
 }
 
-function setStaffAlertChannel(message, args, data) {
-  const guildData = getGuildData(data, message.guild.id);
-
-  if (args[2]?.toLowerCase() === 'off') {
-    guildData.config.staffAlertChannelId = null;
-    saveData(data);
-    message.reply('Canal de alerta staff desativado.');
-    return;
-  }
-
-  const channel = message.mentions.channels.first();
-  if (!channel || !channel.isTextBased()) {
-    message.reply('Use: `!config alerta #canal` ou `!config alerta off`');
-    return;
-  }
-
-  guildData.config.staffAlertChannelId = channel.id;
-  saveData(data);
-  message.reply(
-    `Alertas de staff (Lavalink etc.) em ${channel}.`
-  );
-}
-
 function setLogChannel(message, args, data) {
   const guildData = getGuildData(data, message.guild.id);
 
@@ -282,6 +247,7 @@ function setAutoRole(message, args, data) {
 
   if (args[2]?.toLowerCase() === 'off') {
     guildData.config.autoRoleId = null;
+    guildData.config.autoRoleIds = [];
     saveData(data);
     message.reply('Auto cargo desativado.');
     return;
@@ -294,6 +260,7 @@ function setAutoRole(message, args, data) {
   }
 
   guildData.config.autoRoleId = role.id;
+  guildData.config.autoRoleIds = [role.id];
   saveData(data);
   message.reply(`Auto cargo definido para ${role}.`);
 }

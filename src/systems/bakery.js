@@ -17,6 +17,7 @@
 
 const { AttachmentBuilder } = require('discord.js');
 const { getUserData, getGuildData, saveData, saveUser } = require('./database');
+const { botName } = require('./bot-name');
 
 function persistAuthor(data, message) {
   saveUser(data, message.guild.id, message.author.id);
@@ -431,7 +432,7 @@ function formatDuration(ms) {
 
 function showBakeryHelp(message) {
   message.reply({
-    title: '🥖 Padaria da Morgana',
+    title: `🥖 Padaria da ${botName()}`,
     description:
       'Mini-jogo idle no estilo *assar → servir → evoluir* (inspirado no bake.gg, conteúdo original).',
     fields: [

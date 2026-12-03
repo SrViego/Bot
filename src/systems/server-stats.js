@@ -5,6 +5,7 @@
 const { getGuildData } = require('./database');
 const { theme } = require('./theme');
 const { ensureEvents, isActive } = require('./guild-events');
+const { botName } = require('./bot-name');
 
 function handleServerStatsCommand(message, data) {
   const command = message.content.trim().split(/\s+/)[0].toLowerCase();
@@ -45,7 +46,7 @@ function handleServerStatsCommand(message, data) {
 
   message.reply({
     title: `📊 ${message.guild.name}`,
-    description: 'Resumo dos sistemas Morgana neste servidor.',
+    description: `Resumo dos sistemas ${botName()} neste servidor.`,
     thumbnail: message.guild.iconURL({ size: 128 }),
     fields: [
       {

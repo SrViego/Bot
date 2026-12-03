@@ -1,4 +1,5 @@
 const { EmbedBuilder } = require('discord.js');
+const { botName } = require('./bot-name');
 
 // Paleta vermelha — alinhada ao wallpaper / Noctalia (coral + laranja)
 const theme = {
@@ -7,8 +8,12 @@ const theme = {
   colorWarn: 0xf7c767,
   colorError: 0xc6463d,
   colorInfo: 0xc46b5a,
-  name: 'Morgana',
-  footer: '✦ Hallownest Bots · Morgana',
+  get name() {
+    return botName();
+  },
+  get footer() {
+    return `✦ Hallownest Bots · ${botName()}`;
+  },
   // GIFs padrao (podem ser sobrescritos no .env)
   welcomeGifs: [
     'https://media.giphy.com/media/ASd0Ukj0y3qMM/giphy.gif',

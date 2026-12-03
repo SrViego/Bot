@@ -13,7 +13,7 @@ if ! command -v docker >/dev/null 2>&1; then
   exit 1
 fi
 
-mkdir -p data/backups lavalink/plugins
+mkdir -p data/backups
 
 # Backup antes do deploy (o volume ./data é do host)
 if docker compose ps --status running bot 2>/dev/null | grep -q morgana-bot; then
@@ -26,7 +26,7 @@ if [[ -f data/database.json && ! -f data/morgana.db ]]; then
   echo "==> Backup do JSON legado: data/backups/database-predeploy-$STAMP.json (migração automática no start)"
 fi
 
-echo "==> Build + up (bot + lavalink)..."
+echo "==> Build + up..."
 docker compose up -d --build
 
 echo

@@ -5,6 +5,8 @@
 
 const { REST, Routes, SlashCommandBuilder } = require('discord.js');
 const { theme, createEmbed } = require('./theme');
+const guildChannels = require('./guild-channels');
+const { botName } = require('./bot-name');
 
 const slashDefs = [
   new SlashCommandBuilder()
@@ -28,7 +30,7 @@ const slashDefs = [
     .setDescription('Status dos eventos do servidor'),
   new SlashCommandBuilder()
     .setName('ajuda')
-    .setDescription('Guia rápido da Morgana')
+    .setDescription(`Guia rápido da ${botName()}`)
 ].map((c) => c.toJSON());
 
 async function registerSlashCommands(client) {
@@ -62,8 +64,8 @@ async function handleSlashInteraction(interaction, data, handlers) {
   }
 
   if (commandName === 'padaria') {
-    const ch = process.env.BAKERY_CHANNEL_ID;
-    const where = ch ? `Só no canal <#${ch}>` : 'Configure `BAKERY_CHANNEL_ID` no `.env`';
+    const ch = guildChannels.mention(interaction.guild, 'bakery');
+    const where = ch ? `Só no canal ${ch}` : `Ainda sem canal. ${guildChannels.setupHint('bakery')}`;
     await interaction.reply({
       embeds: [
         createEmbed(
@@ -133,9 +135,9 @@ async function handleSlashInteraction(interaction, data, handlers) {
             '**Prefixo:** `!`',
             '`!ajuda` · `!quest` · `!padaria` · `!cambio` · `!cosmetico`',
             '`!lore` · `!apostar` · `!serverstats` · `!evento`',
-            'Pokémon no canal configurado · Música `!play`'
+            'Pokémon no canal configurado'
           ].join('\n'),
-          { title: '📕 Morgana' }
+          { title: `📕 ${botName()}` }
         )
       ],
       ephemeral: true

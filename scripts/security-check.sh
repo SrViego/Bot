@@ -24,13 +24,6 @@ if [[ -f .env ]]; then
   else
     fail_ "DISCORD_TOKEN ausente ou placeholder"
   fi
-  if ! grep -qE '^LAVALINK_PASSWORD=.+' .env 2>/dev/null; then
-    warn_ "LAVALINK_PASSWORD ausente — música fica desativada"
-  elif grep -qE 'youshallnotpass|troque_essa_senha' .env 2>/dev/null; then
-    warn_ "LAVALINK_PASSWORD ainda é default/placeholder — troque por uma senha forte"
-  else
-    pass "LAVALINK_PASSWORD customizado"
-  fi
 else
   fail_ ".env não encontrado (cp .env.example .env)"
 fi
@@ -66,10 +59,10 @@ else
 fi
 
 # docker-compose ports
-if grep -E '^\s*-\s*["'\'']?[0-9]+:2333' docker-compose.yml 2>/dev/null; then
-  warn_ "Lavalink pode estar publicado no host — prefira só rede interna Docker"
+if grep -qE '^\s*-\s*"?(0\.0\.0\.0:)?[0-9]+:[0-9]+' docker-compose.yml 2>/dev/null; then
+  warn_ "alguma porta publicada em todas as interfaces — prefira 127.0.0.1:porta"
 else
-  pass "Lavalink não expõe 2333 no host (compose)"
+  pass "nenhuma porta aberta pra rede (compose)"
 fi
 
 # backups dir

@@ -15,7 +15,6 @@ const { buildCatalogJSON, handleCatalogSlash } = require('./slash-catalog');
 require('./ping');
 require('./lore');
 require('./ajuda');
-require('./music');
 require('./legacy-handlers');
 
 function buildMergedSlashBody() {

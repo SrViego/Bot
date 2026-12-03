@@ -3,6 +3,7 @@
  * Só funciona no canal POKEMON_CHANNEL_ID.
  */
 const { getUserData, saveUser, saveUsers } = require('./database');
+const { botName } = require('./bot-name');
 
 function persistAuthor(data, message) {
   saveUser(data, message.guild.id, message.author.id);
@@ -28,11 +29,9 @@ const {
 const { POKE_SHOP, findPokeItem } = require('./pokemon-shop');
 const { theme } = require('./theme');
 
-/** Canal exclusivo Pokémon — defina POKEMON_CHANNEL_ID no .env (sem fallback hardcoded). */
+/** Canal exclusivo Pokémon — por servidor (!config pokemon #canal) ou POKEMON_CHANNEL_ID no .env. */
 const POKEMON_CHANNEL_ID = process.env.POKEMON_CHANNEL_ID || null;
-if (!POKEMON_CHANNEL_ID) {
-  console.warn('[pokemon] POKEMON_CHANNEL_ID não definido no .env — comandos Pokémon ficam desativados.');
-}
+const guildChannels = require('./guild-channels');
 
 const STARTERS = [1, 4, 7, 25, 133, 152, 155, 158, 252, 255, 258, 387, 390, 393];
 const MAX_TEAM_BASE = 3;
@@ -69,7 +68,7 @@ const MOVE_POOL = {
 
 function handlePokemonCommand(message, data) {
   if (!message.guild || message.author.bot) return false;
-  if (!POKEMON_CHANNEL_ID || message.channel.id !== POKEMON_CHANNEL_ID) return false;
+  if (!guildChannels.isIn(message, 'pokemon')) return false;
 
   const args = message.content.trim().split(/\s+/);
   const cmd = args[0].toLowerCase();
@@ -308,7 +307,7 @@ function formatLevelUpNote(mon, result) {
 
 function showHelp(message) {
   message.reply({
-    title: '📕 Pokémon · Morgana',
+    title: `📕 Pokémon · ${botName()}`,
     description: [
       `Canal exclusivo · **${TOTAL}** espécies no Pokédex`,
       '',

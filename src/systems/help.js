@@ -1,3 +1,4 @@
+const { botName } = require('./bot-name');
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -5,16 +6,17 @@ const {
   ComponentType
 } = require('discord.js');
 const { createEmbed, theme } = require('./theme');
+const guildChannels = require('./guild-channels');
 
 const HELP_PAGES = [
   {
-    title: '📕 Guia da Morgana · Geral',
-    description: 'Página **1/6** — visão geral.\nBotões abaixo ou `!ajuda 2`, `!ajuda 3`…',
+    title: `📕 Guia da ${botName()} · Geral`,
+    description: 'Página **1/5** — visão geral.\nBotões abaixo ou `!ajuda 2`, `!ajuda 3`…',
     fields: [
       {
         name: '🌿 Novo aqui?',
         value:
-          '`!inicio` / `/inicio` — **trilho da 1ª semana** (daily → chat → quest → padaria → poke → perfil)\nRecompensa ao completar tudo.\nSlash agrupados: `/padaria assar` · `/poke wild` · `/loja comprar` · `/musica play`'
+          '`!inicio` / `/inicio` — **trilho da 1ª semana** (daily → chat → quest → padaria → poke → perfil)\nRecompensa ao completar tudo.\nSlash agrupados: `/padaria assar` · `/poke wild` · `/loja comprar`'
       },
       {
         name: '🛠️ Utilidade',
@@ -33,7 +35,7 @@ const HELP_PAGES = [
   },
   {
     title: '📕 Guia · Economia & loja',
-    description: 'Página **2/6** — pontos, câmbio, apostas e loja.',
+    description: 'Página **2/5** — pontos, câmbio, apostas e loja.',
     fields: [
       {
         name: '💰 Pontos',
@@ -59,13 +61,11 @@ const HELP_PAGES = [
   {
     title: '📕 Guia · Padaria',
     description:
-      'Página **3/6** — idle + upgrades + pedidos NPC.\n**Só no canal da padaria** · moedas ≠ pontos/poke.',
+      'Página **3/5** — idle + upgrades + pedidos NPC.\n**Só no canal da padaria** · moedas ≠ pontos/poke.',
     fields: [
       {
         name: '📍 Canal',
-        value: process.env.BAKERY_CHANNEL_ID
-          ? `Comandos da padaria apenas em <#${process.env.BAKERY_CHANNEL_ID}>`
-          : 'Configure `BAKERY_CHANNEL_ID` no `.env`'
+        value: '{{bakery}}'
       },
       {
         name: '🔁 Loop',
@@ -84,23 +84,8 @@ const HELP_PAGES = [
     ]
   },
   {
-    title: '📕 Guia · Música',
-    description: 'Página **4/6** — precisa do Lavalink (Docker ou local).',
-    fields: [
-      {
-        name: '🎵 Comandos',
-        value:
-          '`!play` / `!p` · `!skip` · `!stop` · `!queue` / `!fila`\n`!pause` · `!resume` · `!np` · `!volume 1-100`'
-      },
-      {
-        name: '📌 Dica',
-        value: 'Permissões: **Conectar** e **Falar** no canal de voz. Conta pra quests de música.'
-      }
-    ]
-  },
-  {
     title: '📕 Guia · Eventos & staff',
-    description: 'Página **5/6** — eventos de servidor e moderação.',
+    description: 'Página **4/5** — eventos de servidor e moderação.',
     fields: [
       {
         name: '🎪 Eventos',
@@ -131,7 +116,7 @@ const HELP_PAGES = [
   {
     title: '📕 Guia · Pokémon',
     description:
-      'Página **6/6** — **apenas no canal Pokémon**.\nPokédex nacional · loja 🪙 · PvP.',
+      'Página **5/5** — **apenas no canal Pokémon**.\nPokédex nacional · loja 🪙 · PvP.',
     fields: [
       {
         name: '🌱 Início & captura',
@@ -159,13 +144,19 @@ function clampPage(n) {
   return Math.min(HELP_PAGES.length, page);
 }
 
-function buildHelpPayload(page, userId) {
+function buildHelpPayload(page, userId, guild) {
   const idx = clampPage(page) - 1;
   const p = HELP_PAGES[idx];
+  const bakery = guildChannels.mention(guild, 'bakery');
+  const fields = (p.fields || []).map((f) =>
+    f.value === '{{bakery}}'
+      ? { ...f, value: bakery ? `Comandos da padaria apenas em ${bakery}` : `Ainda sem canal. ${guildChannels.setupHint('bakery')}` }
+      : f
+  );
 
   const embed = createEmbed(p.description, {
     title: p.title,
-    fields: p.fields,
+    fields,
     footer: {
       text: `${theme.footer} · página ${idx + 1}/${HELP_PAGES.length}`
     },
@@ -197,7 +188,7 @@ function buildHelpPayload(page, userId) {
 
 async function showHelp(message, pageArg) {
   let currentPage = clampPage(pageArg);
-  const payload = buildHelpPayload(currentPage, message.author.id);
+  const payload = buildHelpPayload(currentPage, message.author.id, message.guild);
   const sent = await message.reply(payload);
 
   const collector = sent.createMessageComponentCollector({
@@ -228,7 +219,7 @@ async function showHelp(message, pageArg) {
       }
 
       currentPage = clampPage(page);
-      await interaction.update(buildHelpPayload(currentPage, ownerId));
+      await interaction.update(buildHelpPayload(currentPage, ownerId, interaction.guild));
     } catch (err) {
       console.error('help collect:', err);
     }
@@ -237,7 +228,7 @@ async function showHelp(message, pageArg) {
   collector.on('end', async () => {
     try {
       await sent.edit({
-        embeds: buildHelpPayload(currentPage, message.author.id).embeds,
+        embeds: buildHelpPayload(currentPage, message.author.id, message.guild).embeds,
         components: []
       });
     } catch {

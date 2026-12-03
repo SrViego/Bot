@@ -8,7 +8,6 @@ data/database.json
 data/morgana.db
 data/backups
 data/metrics
-lavalink
 # helpers de host (start.sh etc.) — só os .js de migrate/export vão no build
 scripts/*.sh
 *.md

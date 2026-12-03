@@ -16,7 +16,6 @@ const DAILY_POOL = [
   { id: 'bake_once', name: 'Assar algo', emoji: '🔥', target: 3, track: 'bakery_bake', reward: { bakery: 10, points: 12 } },
   { id: 'catch_poke', name: 'Capturar Pokémon', emoji: '🔴', target: 2, track: 'poke_catch', reward: { poke: 25, points: 18 } },
   { id: 'chat_msgs', name: 'Conversar no chat', emoji: '💬', target: 20, track: 'messages', reward: { points: 30, xp: 20 } },
-  { id: 'play_music', name: 'Tocar músicas', emoji: '🎵', target: 3, track: 'music_play', reward: { points: 22 } },
   { id: 'minigame', name: 'Jogar minigame', emoji: '🎲', target: 2, track: 'minigame', reward: { points: 18 } },
   { id: 'upgrade_buy', name: 'Comprar upgrade/forno', emoji: '⬆️', target: 1, track: 'bakery_upgrade', reward: { bakery: 8, points: 15 } }
 ];
@@ -26,7 +25,6 @@ const WEEKLY_POOL = [
   { id: 'w_serve', name: 'Servir 20 itens', emoji: '📦', target: 20, track: 'bakery_serve', reward: { points: 90, bakery: 45 } },
   { id: 'w_catch', name: 'Capturar 8 Pokémon', emoji: '🔴', target: 8, track: 'poke_catch', reward: { poke: 100, points: 70 } },
   { id: 'w_chat', name: '80 mensagens', emoji: '💬', target: 80, track: 'messages', reward: { points: 120, xp: 60 } },
-  { id: 'w_music', name: '12 músicas', emoji: '🎵', target: 12, track: 'music_play', reward: { points: 80 } },
   { id: 'w_pvp', name: '3 duelos PvP', emoji: '⚔️', target: 3, track: 'poke_pvp', reward: { poke: 80, points: 60 } }
 ];
 

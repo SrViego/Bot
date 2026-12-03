@@ -24,10 +24,6 @@ data/*.from-sqlite.json
 # binários portáteis / pesados (ficam no PC, fora do Git)
 nodejs/
 java/
-lavalink/*.jar
-lavalink/**/*.jar
-lavalink/plugins/*
-!lavalink/plugins/.gitkeep
 
 .DS_Store
 Thumbs.db

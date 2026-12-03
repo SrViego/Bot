@@ -1,32 +1,10 @@
-# Morgana: bot Discord + Lavalink (musica)
+# Hornet (Morgana): bot Discord
 # Uso:
 #   docker compose up -d --build
 #   docker compose logs -f
 #   docker compose down
 
 services:
-  lavalink:
-    build:
-      context: .
-      dockerfile: Dockerfile.lavalink
-    image: morgana-lavalink:local
-    container_name: morgana-lavalink
-    restart: unless-stopped
-    environment:
-      # mesma senha que o bot usa (LAVALINK_PASSWORD no .env); obrigatório
-      LAVALINK_SERVER_PASSWORD: ${LAVALINK_PASSWORD:?defina LAVALINK_PASSWORD no .env}
-    volumes:
-      # Só a config — plugins já estão na imagem (sem Permission denied)
-      - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
-    networks:
-      - morgana
-    healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/2333'"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 45s
-
   bot:
     build: .
     container_name: morgana-bot
@@ -35,15 +13,14 @@ services:
       - .env
     environment:
       DATA_BACKEND: sqlite
-      LAVALINK_HOST: lavalink
-      LAVALINK_PORT: "2333"
-      LAVALINK_SECURE: "false"
+      # API do painel: escuta em todas as interfaces DENTRO do container…
+      PANEL_API_HOST: 0.0.0.0
+    # …mas só fica acessível neste PC (127.0.0.1), nunca na rede
+    ports:
+      - "127.0.0.1:${PANEL_API_PORT:-7790}:${PANEL_API_PORT:-7790}"
     volumes:
       # morgana.db (+ -wal/-shm) e backups/ vivem aqui — persistido no host
       - ./data:/app/data
-    depends_on:
-      lavalink:
-        condition: service_healthy
     networks:
       - morgana
 

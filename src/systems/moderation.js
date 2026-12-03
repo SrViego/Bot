@@ -1,6 +1,18 @@
 const { PermissionsBitField } = require('discord.js');
 const { getGuildData, saveData } = require('./database');
 const { logModerationAction } = require('./modlogs');
+const { peek, render, memberVars } = require('./guild-settings');
+
+const ACTION_LABEL = { ban: 'banimento', kick: 'expulsão', timeout: 'timeout', warn: 'aviso' };
+
+/** DM pro punido (painel → Moderação). Antes do ban/kick, senão a DM não chega. */
+async function notifyPunished(message, data, target, type, reason) {
+  const cfg = peek(data, message.guild.id, 'punish');
+  if (!cfg.dm || !cfg.dmText?.trim()) return;
+  const user = target.user ?? target;
+  const text = render(cfg.dmText, memberVars(target, { guild: message.guild, action: ACTION_LABEL[type] || type, reason }));
+  await user.send({ content: text.slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => {});
+}
 
 const moderationCommands = new Set([
   '!ban',
@@ -53,6 +65,7 @@ async function banMember(message, args, data) {
 
   if (!canModerate(message, target)) return;
 
+  await notifyPunished(message, data, target, 'ban', reason);
   await target.ban({ reason });
   await message.channel.send(`${target.user.tag} foi banido. Motivo: ${reason}`);
   await logModerationAction(message, data, { type: 'ban', targetId: target.id, reason });
@@ -94,6 +107,7 @@ async function kickMember(message, args, data) {
 
   if (!canModerate(message, target)) return;
 
+  await notifyPunished(message, data, target, 'kick', reason);
   await target.kick(reason);
   await message.channel.send(`${target.user.tag} foi expulso. Motivo: ${reason}`);
   await logModerationAction(message, data, { type: 'kick', targetId: target.id, reason });
@@ -120,6 +134,7 @@ async function timeoutMember(message, args, data) {
   if (!canModerate(message, target)) return;
 
   await target.timeout(duration, reason);
+  await notifyPunished(message, data, target, 'timeout', reason);
   await message.channel.send(`${target.user.tag} recebeu timeout. Motivo: ${reason}`);
   await logModerationAction(message, data, { type: 'timeout', targetId: target.id, reason });
 }
@@ -168,6 +183,7 @@ async function warnMember(message, args, data) {
   });
 
   saveData(data);
+  await notifyPunished(message, data, target, 'warn', reason);
   message.channel.send(`${target} recebeu um aviso. Total: ${guildData.warnings[target.id].length}. Motivo: ${reason}`);
   await logModerationAction(message, data, { type: 'warn', targetId: target.id, reason });
 }

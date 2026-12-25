@@ -30,8 +30,7 @@ Prefixo `!` e slash `/` continuam os dois; a lógica fica única.
 
 | Item | Status | Notas |
 |------|--------|--------|
-| Slash profundos (menus) | ✅ | `/padaria` `/poke` `/loja` `/musica` `/mod` `/economia` `/staff`… |
-| Alertas staff Lavalink | ✅ | `!config alerta #canal` |
+| Slash profundos (menus) | ✅ | `/padaria` `/poke` `/loja` `/mod` `/economia` `/staff`… |
 | Smoke tests | ✅ | `npm test` / `node scripts/smoke-test.js` |
 | Backup restore doc | ✅ | [`BACKUP-RESTORE.md`](./BACKUP-RESTORE.md) |
 | Lore no daily / level-up | ✅ | Citação aleatória |
@@ -49,13 +48,12 @@ Prefixo `!` e slash `/` continuam os dois; a lógica fica única.
 | `/loja` | ver, item, comprar, vender, inventário… |
 | `/padaria` | status, assar, servir, repetir, historico… |
 | `/poke` | start, wild, catch, team, battle… |
-| `/musica` | play, skip, queue, volume… |
 | `/mod` | ban, kick, clear… |
-| `/staff` | config, metrics, limpeza, alerta… |
+| `/staff` | config, metrics, limpeza… |
 | `/util` `/minigame` `/casamento` `/ticket` | … |
 | `/ping` `/lore` `/ajuda` | registry |
 
-Prefixo `!assar`, `!play`, etc. **continua igual**.
+Prefixo `!assar`, `!daily`, etc. **continua igual**.
 
 ---
 

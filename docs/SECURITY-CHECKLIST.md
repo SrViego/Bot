@@ -12,7 +12,7 @@ Rode o script (automático):
 - [ ] `DISCORD_TOKEN` só no `.env` / secret do host
 - [ ] Token **nunca** colado em issue/Discord/print
 - [ ] Se o token vazou: [Portal Discord](https://discord.com/developers/applications) → Reset Token
-- [ ] `LAVALINK_PASSWORD` forte (obrigatório; o Lavalink lê a mesma via `LAVALINK_SERVER_PASSWORD`, sem default no código)
+- [ ] `PANEL_API_TOKEN` forte (32+ caracteres) se a API interna do Painel estiver ligada
 
 ### Discord
 - [ ] Intents: Message Content, Server Members (só o necessário)
@@ -20,7 +20,7 @@ Rode o script (automático):
 - [ ] Hierarquia: bot abaixo da staff, acima dos canais de ticket
 
 ### Deploy
-- [ ] `docker compose` sem publicar `2333` na WAN
+- [ ] API interna do Painel (`127.0.0.1:7790`) só em localhost, nunca publicada na WAN
 - [ ] Volume `./data` com backup (pasta `data/backups/` no start)
 - [ ] Container reinicia com `unless-stopped`
 - [ ] Usuário non-root na imagem do bot (`node`)

@@ -79,7 +79,3 @@ docker compose up -d --build
 4. Restore a partir do `morgana-daily-*` do dia anterior.
 5. `!metrics errors` (staff) se o bot estiver online.
 
-## Alertas
-
-`!config alerta #canal` — avisa se o **Lavalink** cair (música).
-Isso **não** substitui backup de dados.

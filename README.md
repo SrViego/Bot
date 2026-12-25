@@ -57,7 +57,7 @@ SQLite: `saveUser` / `mutateUser` / `saveDataSoon` (semana 4)
 
 ## Começar do zero (recomendado: Docker)
 
-Não precisa instalar Node nem Java no sistema.
+Não precisa instalar Node no sistema.
 
 ### 1. Clonar
 
@@ -137,9 +137,17 @@ docker compose up -d --build
 
 ### Requisitos
 
-- **Node.js 22.12+** e npm  
+- **Node.js >= 22.14.0** (exigido pelo `better-sqlite3` 13) e npm  
 
-> **NixOS / Linux “portátil”:** a pasta `nodejs/` que às vezes vêm no PC **não** devem ser commitadas e **não** rodam bem no NixOS. Use Docker ou o Node do sistema.
+> **NixOS:** use o dev shell do repositório (`nix develop`, veja [NixOS](#nixos)) ou o Node do sistema. A pasta `nodejs/` portátil que às vezes vem no PC não roda no NixOS e não deve ser commitada.
+
+```sh
+nix develop      # Node 22 + python3/gcc/make para compilar o better-sqlite3
+npm ci
+cp .env.example .env
+# preencha DISCORD_TOKEN
+npm start
+```
 
 ```sh
 npm install
@@ -413,7 +421,56 @@ Login no GitHub: `gh auth login` (ou SSH / Personal Access Token).
 
 ## NixOS
 
-Prefira **Docker**. Detalhes extras: [NIXOS.md](./NIXOS.md).
+O repositório tem um `flake.nix` com um dev shell (Node 22, mais `python3`, `gcc`, `gnumake` e `pkg-config`
+para compilar o `better-sqlite3`). O nixpkgs vem de `github:NixOS/nixpkgs/nixos-unstable`, o mesmo canal do sistema,
+então funciona em qualquer máquina com flakes — não depende de um caminho do `/nix/store` local.
+
+```sh
+nix develop        # entra no shell com Node 22 (>= 22.14)
+node --version
+npm ci
+npm test
+```
+
+Em produção, o **Docker** também funciona no NixOS. Detalhes extras: [NIXOS.md](./NIXOS.md).
+
+---
+
+## Desenvolvimento, testes e CI
+
+| Comando | O que faz |
+|---------|-----------|
+| `npm start` | Liga a bot |
+| `npm run dev` | Liga com `node --watch` (reinicia ao salvar) |
+| `npm test` | Smoke test (`scripts/smoke-test.js`) + testes `node --test` em `test/` (config por servidor, canais, migração SQLite, escritas atômicas…) |
+| `npm run lint` | ESLint |
+| `npm run smoke` | Só o smoke test |
+| `node scripts/backup-db.js manual` | Backup online do SQLite (pode rodar com a bot ligada) |
+| `./scripts/security-check.sh` | Checagem automática de segurança |
+
+O **CI** (GitHub Actions, `.github/workflows/ci.yml`) roda em todo push na `main` e em pull requests:
+`npm ci` → `npm run lint` → `node --check` em `src/` e `scripts/` → `npm test`, com Node 22.
+
+### Dados (SQLite)
+
+- Banco único: `data/morgana.db` (modo WAL). Um `data/database.json` antigo é importado **automaticamente**
+  no primeiro start, com cópia em `data/backups/database-premigration-*.json` (o original não é apagado).
+- Backups automáticos (online, `.backup()` do SQLite): no start e diário, em `data/backups/morgana-*.db`;
+  retenção `DATA_BACKUP_KEEP` (padrão 14). Backup manual: `node scripts/backup-db.js manual`.
+- Scripts: `scripts/migrate-json-to-sqlite.js` (migração manual, idempotente) e
+  `scripts/export-sqlite-to-json.js` (exporta de volta para JSON).
+- Detalhes e restore: [docs/BACKUP-RESTORE.md](docs/BACKUP-RESTORE.md).
+
+### Painel Hallownest
+
+A Hornet abre uma **API interna** em `127.0.0.1:7790` (`PANEL_API_PORT`), protegida por `PANEL_API_TOKEN`
+(mínimo 32 caracteres; o painel gera e grava no `.env`). Sem token válido a API nem liga.
+No Docker a porta só é publicada em `127.0.0.1` do host. É por ela que o painel configura cada servidor
+(aba **Servidores**) e aplica as mudanças na hora.
+
+### Música
+
+A música (Lavalink) foi **removida** — a bot não toca mais nada em canais de voz.
 
 ---
 

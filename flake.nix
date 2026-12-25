@@ -1,10 +1,9 @@
 {
   description = "Morgana — dev shell (Node >= 22.14, toolchain do better-sqlite3)";
 
-  # Mesmo nixpkgs do sistema (nixos channel rev 8623c4c20aa4ca2f5fb81510d2944066c3fb0d96).
-  # nodejs_22 daqui é 22.23.3. Se o store for coletado, troque por:
-  # github:NixOS/nixpkgs/8623c4c20aa4ca2f5fb81510d2944066c3fb0d96
-  inputs.nixpkgs.url = "path:/nix/store/2g1ydkkflg5kl8hb1f8js0s0p9v4gl53-source";
+  # Mesmo canal do sistema (nixos-staging usa github:nixos/nixpkgs/nixos-unstable).
+  # URL portável: não depende de um caminho do /nix/store local.
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
   outputs = { self, nixpkgs }:
     let

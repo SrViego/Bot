@@ -1,7 +1,7 @@
 # Morgana — Review de arquitetura + planos
 
 **Data:** 2026-07-29  
-**Escopo:** `src/systems/*` (~10k LOC), `database.json`, slash parcial, Docker/Lavalink  
+**Escopo:** `src/systems/*` (~10k LOC), `database.json`, slash parcial, Docker  
 **Objetivo:** review dos sistemas, migração SQLite, registry de comandos, métricas, checklist de segurança
 
 ---
@@ -15,7 +15,7 @@
 | Core / routing | `index.js` | 192 | Ok | Cadeia longa de `if (handleX) return` |
 | Persistência | `database.js` | 169 | Frágil em escala | JSON síncrono, sem lock/atomic write |
 | Tema | `theme.js` | 197 | Bom | Identidade coral consistente |
-| Música | `music.js` | 635 | Bom | Lavalink; perms Connect/Speak |
+| ~~Música~~ | ~~`music.js`~~ | — | Removida | Lavalink/música removidos depois (PR #4, dez/2026) |
 | Padaria | `bakery.js` + `bakery-render.js` | ~1.5k | Forte (produto) | Idle + pixel-art; saves frequentes |
 | Pokémon | `pokemon.js` + data/shop | ~2k | Forte (produto) | Canal exclusivo; maior módulo |
 | Economia | `points`, `shop`, `economy-bridge`, `bets` | ~1.2k | Médio | Várias moedas; risco de race no JSON |
@@ -28,7 +28,7 @@
 
 1. **Separação por sistema** — legível; cada arquivo tem dono de domínio.
 2. **Produto com cara de guild** — padaria + Pokémon + lore Hallownest não são copypaste genérico.
-3. **Docker** — bot + Lavalink com healthcheck; `data/` montado em volume.
+3. **Docker** — bot com healthcheck; `data/` montado em volume.
 4. **`.env` fora do git** — `.gitignore` correto; `.env.example` existe.
 5. **Canal gating** — Pokémon e padaria em canais dedicados reduz spam.
 6. **Tema unificado** — embeds com identidade visual.
@@ -149,8 +149,8 @@ CREATE TABLE metrics_event (
   ts INTEGER NOT NULL,
   guild_id TEXT,
   user_id TEXT,
-  kind TEXT NOT NULL,      -- command | error | music | oven
-  name TEXT,               -- !play, bakery.assar, slash.ping
+  kind TEXT NOT NULL,      -- command | error | oven
+  name TEXT,               -- bakery.assar, slash.ping
   ok INTEGER NOT NULL DEFAULT 1,
   ms INTEGER,
   detail TEXT
@@ -237,7 +237,7 @@ Cada `handleX` re-parseia `message.content`, checa prefixo, etc.
 ```js
 // src/commands/registry.js
 const registry = {
-  prefix: new Map(), // 'play' -> handler
+  prefix: new Map(), // 'ping' -> handler
   slash: new Map(),  // 'ping' -> handler
 };
 
@@ -245,11 +245,11 @@ function register({ name, aliases = [], slash, execute, permission, guildOnly, c
   // ...
 }
 
-// src/commands/music/play.js
+// src/commands/ping.js
 module.exports = {
-  name: 'play',
-  aliases: ['p'],
-  slash: new SlashCommandBuilder().setName('play')...,
+  name: 'ping',
+  aliases: ['pong'],
+  slash: new SlashCommandBuilder().setName('ping')...,
   async execute(ctx) { /* ctx.message | ctx.interaction */ }
 };
 ```
@@ -281,9 +281,8 @@ client.on(MessageCreate, async (message) => {
 
 1. Criar `registry.js` + `runCommand(ctx)`  
 2. Migrar 3 comandos simples: `ping`, `lore`, `ajuda`  
-3. Música (grupo `!play`…)  
-4. Economia / padaria / pokémon por último (mais estado)  
-5. Apagar cadeia de `if` no `index.js`  
+3. Economia / padaria / pokémon por último (mais estado)  
+4. Apagar cadeia de `if` no `index.js`  
 
 **Não** reescrever tudo de uma vez.
 
@@ -313,10 +312,9 @@ client.on(MessageCreate, async (message) => {
 
 | Métrica | Como |
 |---------|------|
-| Comandos/hora | `kind=command`, `name=!play` |
+| Comandos/hora | `kind=command`, `name=!daily` |
 | Erros/hora | `kind=error`, `detail=stack curta` |
 | Latência comando | `ms` no handler |
-| Lavalink down | `kind=music`, `name=lavalink_error` |
 | Forno notifica | `kind=oven` |
 
 ### 4.2 Implementação mínima
@@ -370,7 +368,6 @@ Docker: `docker compose logs -f bot` + grep.
 |------|--------------|------|
 | `DISCORD_TOKEN` no `.env` | Ok se não commitado | `git log -S DISCORD_TOKEN` e rotacionar se vazar |
 | `.env` no `.gitignore` | Ok | Manter |
-| `LAVALINK_PASSWORD` default `youshallnotpass` | Fraco se porta exposta | Trocar; **não publicar** 2333 na internet |
 | Token em logs | — | Nunca `console.log(process.env)` |
 | Repo público | `SrViego/Bot` | Auditar se `database.json` ou token já entraram no histórico |
 
@@ -389,7 +386,7 @@ Docker: `docker compose logs -f bot` + grep.
 | Item | Ação |
 |------|------|
 | Args de usuário em embeds | Escapar / truncar (length limits) |
-| URLs em `!play` | Já há parse; bloquear `file://`, IPs internos se houver fetch |
+| URLs em comandos próprios / mensagens | Validar esquema; bloquear `file://`, IPs internos se houver fetch |
 | Rate limit | Cooldown global por user no registry (anti-spam) |
 | Economia | Transações SQLite; validar saldo **dentro** da tx |
 | Upload / PNG padaria | Limitar tamanho; não executar dados de usuário |
@@ -402,8 +399,7 @@ Docker: `docker compose logs -f bot` + grep.
 | Restart policy | Já `unless-stopped` |
 | Healthcheck do bot | HTTP simples ou `discord` ready file |
 | Volume `data/` permissões | uid fixo |
-| Atualizar deps | `npm audit` periódico; discord.js/lavalink |
-| Java/Lavalink | Não expor 2333 no host além de localhost se possível |
+| Atualizar deps | `npm audit` periódico; discord.js |
 
 ### 5.5 Dados da comunidade
 
@@ -416,7 +412,6 @@ Docker: `docker compose logs -f bot` + grep.
 ### 5.6 Checklist rápido pré-deploy
 
 - [ ] Token só no `.env` / secrets do host  
-- [ ] `docker compose` sem publicar Lavalink na WAN  
 - [ ] Intents mínimos no portal  
 - [ ] Backup de `data/` antes de migrar SQLite  
 - [ ] `npm audit` sem critical  
@@ -431,7 +426,7 @@ Docker: `docker compose logs -f bot` + grep.
 ```
 Semana 1:  ✅ M0 backup JSON + metrics JSONL + checklist segurança + !metrics
 Semana 2:  ✅ M1–M2 SQLite + migrate-json-to-sqlite + DATA_BACKEND=json|sqlite
-Semana 3:  ✅ Registry + ping/lore/ajuda/music (+ slash ping/lore/ajuda)
+Semana 3:  ✅ Registry + ping/lore/ajuda (+ slash ping/lore/ajuda)
 Semana 4:  ✅ UPSERT incremental + saveUser/mutateUser/saveDataSoon + métricas no SQLite
 Semana 5:  ✅ SQLite padrão (único backend) + migração automática idempotente + saveData por diff
            + mutateUsers/saveUsers atômicos + backup online (.backup()) + testes
@@ -457,10 +452,10 @@ src/commands/
   registry.js      # register / dispatchPrefix / dispatchSlash
   load.js          # carrega comandos + registra slash
   slash-legacy.js  # padaria/quest/perfil/evento (ainda)
-  ping.js lore.js ajuda.js music.js
+  ping.js lore.js ajuda.js
 ```
 
-Prefixo: `!ping` `!lore` `!ajuda` `!play`/`!p`/…  
+Prefixo: `!ping` `!lore` `!ajuda` …  
 Slash: `/ping` `/lore` `/ajuda` (+ legacy)
 
 ### Semana 2 — como usar
